@@ -209,7 +209,7 @@ const setRows=(e,s)=>s.map((x,i)=>{const h=hint(e.id,s,i);return `<div class="se
      <button class="tick" data-tick="${i}" aria-pressed="${!!x.ok}" aria-label="Satz ${i+1} erledigt">${ICON.check}</button></div>`}).join("");
 const redrawSets=()=>{if($("#sheet").hidden||sheetMode!=="train"||picker||open<0)return;const p=plan(),el=$("#sheet .sets");if(el)el.innerHTML=setRows(EX[rowAt(p,open).id],sets(p,open))};
 /* 3D-Ansicht: fig3d.js wird erst beim Antippen geladen */
-const D3=new Set(["bench","benchbb","latpull","row","shpress","facepull","curl","pushdown","hipthrust","goblet","rdl","stepup","legcurl","calf","pallof","farmer","hollow","pullup","dips","pushup","invrow","bwsquat","stepdown","deadhang","tuck","slbridge","deadbug","legswing","revlunge","askip","buttkick","plank","pikepush","dbrow","deadlift","bulgarian","ohp","frontraise","birddog","balance","glutebridge","onearmrow","dorsiflex","wallsit","walltoeraise","slcalf","tibraise","sideplank","sideraise","hipabd","bandwalk","legswingside","itbstretch","latraise","cablefly","revfly","hipdrop","hiprot","anklerot","wallsitband","clamshell","monsterwalk","bandbridge","bandsquat","firehydrant","donkeykick","kickback","pullapart","bandcurl","bandtriceps","bandpress","bandpushup"]);
+const D3=new Set(["bench","benchbb","latpull","row","shpress","facepull","curl","pushdown","hipthrust","goblet","rdl","stepup","legcurl","calf","pallof","farmer","hollow","pullup","dips","pushup","invrow","bwsquat","stepdown","deadhang","tuck","slbridge","deadbug","legswing","revlunge","askip","buttkick","plank","pikepush","dbrow","deadlift","bulgarian","ohp","frontraise","birddog","balance","glutebridge","onearmrow","dorsiflex","wallsit","walltoeraise","slcalf","tibraise","sideplank","sideraise","hipabd","bandwalk","legswingside","itbstretch","latraise","cablefly","revfly","hipdrop","hiprot","anklerot","wallsitband","clamshell","monsterwalk","bandbridge","bandsquat","firehydrant","donkeykick","kickback","pullapart","bandcurl","bandtriceps","bandpress","bandpushup","bbsquat","bandrow","bandfacepull"]);
 const gl3=(()=>{let ok;return()=>{if(ok===undefined){try{const c=document.createElement("canvas");ok=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){ok=false}}return ok}})();
 const use3d=e0=>{const e=figOf(e0);return !!(e&&e.A&&!e.custom&&D3.has(e.id)&&gl3())};
 const b3d=e=>use3d(e)?`<button class="b3d" data-3d="${e.id}" aria-label="${esc(e.name)} in 3D ansehen"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3D</span></button>`:"";
@@ -766,6 +766,16 @@ const EKEYS=["name","type","rest","reps","cat","need","how","off"];
 const ORIG={};for(const [id,e] of Object.entries(EX))ORIG[id]=clone(Object.fromEntries(EKEYS.map(k=>[k,e[k]])));
 function applyEdit(id){const e=EX[id];if(!e||!ORIG[id])return;Object.assign(e,clone(ORIG[id]),edits[id]?clone(edits[id]):{});e.eq=e.need.length>0;if(!e.off)delete e.off}
 const saveEdits=()=>store("tk3-edit",edits);
+/* Eigene Übungen, die es jetzt als eingebaute Übung mit Figur gibt (aus der Sicherung vom 1.12.2026) */
+const MIG={cxmwxief76jl47:"bbsquat",cxmx4om6tpmkot:"bandsquat",cxmx4our8w706t:"bandrow",cxmx4ovbzrfow0:"bandfacepull",cxmx4ow5t9m6qb:"plank"};
+function migrate(){const map={};for(const c of custom)if(MIG[c.id]&&EX[MIG[c.id]]&&!EX[MIG[c.id]].custom)map[c.id]=MIG[c.id];if(!Object.keys(map).length)return 0;
+  const to=id=>map[id]||id;
+  for(const p of profiles){for(const m of Object.values(p.modes||{}))for(const pl of m.plans||[])for(const r of pl.ex||[]){r.id=to(r.id);if(r.orig)r.orig=to(r.orig)}
+    if(p.notes)for(const [a,b] of Object.entries(map))if(p.notes[a]!=null){if(!p.notes[b])p.notes[b]=p.notes[a];delete p.notes[a]}}
+  for(const l of allLogs){const e=l.entries;if(!e)continue;for(const [a,b] of Object.entries(map))if(e[a]){e[b]=(e[b]||[]).concat(e[a]);delete e[a]}}
+  for(const k of Object.keys(swaps))swaps[k]=to(swaps[k]);
+  custom=custom.filter(c=>!map[c.id]);for(const a of Object.keys(map))delete EX[a];
+  saveProfiles();saveLogs();saveCust();return Object.keys(map).length}
 /* Figur einer eingebauten Übung für eine eigene Übung leihen */
 const figOf=e=>e&&e.fig&&EX[e.fig]&&!EX[e.fig].custom?Object.assign({},EX[e.fig],{name:e.name}):e;
 function regCust(c){const f=c.fig&&EX[c.fig]&&!EX[c.fig].custom?EX[c.fig]:null;EX[c.id]={id:c.id,name:c.name,type:c.type,rest:c.rest,how:c.how,cat:c.cat,reps:c.reps,need:c.need,eq:c.need.length>0,kind:"a",custom:1,off:c.off,...(f?{fig:c.fig,A:f.A,B:f.B,anchor:f.anchor,props:f.props}:{})}}
@@ -843,7 +853,7 @@ function cleanGen(x){if(!x||typeof x!=="object")return;const gk=a=>Array.isArray
 function applyBackup(c){
   if(hold)holdCancel();
   for(const x of custom)delete EX[x.id];
-  profiles=c.profiles;allLogs=c.logs;runs=c.runs;custom=c.custom;custom.forEach(regCust);edits=c.edits||{};for(const id in ORIG)applyEdit(id);draft={};order={};swaps={};work=null;editing=false;gen=null;pain=null;
+  profiles=c.profiles;allLogs=c.logs;runs=c.runs;custom=c.custom;custom.forEach(regCust);edits=c.edits||{};for(const id in ORIG)applyEdit(id);migrate();draft={};order={};swaps={};work=null;editing=false;gen=null;pain=null;
   set=cleanSet(c.settings);cleanGen(c.gen);gpSave();
   activeId=profiles[0].id;mode=planId=null;ensureSel();
   const ok=[saveProfiles(),saveLogs(),saveRuns(),saveCust(),saveSet(),saveEdits()].every(Boolean);
@@ -958,7 +968,7 @@ function xInput(i){const d=i.dataset;
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="bkfile"&&t.files[0])pickFile(t.files[0]);if(t.id==="runfile"&&t.files.length){importRuns(t.files);t.value=""}});
 
 /* ---------- boot ---------- */
-const APPV="1.7";
+const APPV="1.8";
 let updW=null;
 (function boot(){
   const d=load("tk3",null);if(d){activeId=d.activeId||null;mode=d.mode||null;planId=d.planId||null;draft=d.draft||{};order=d.order||{};swaps=d.swaps||{};
@@ -970,6 +980,7 @@ let updW=null;
   custom=load("tk3-cust",[]);custom.forEach(regCust);
   allLogs=load("tk3-logs",[]);runs=load("tk3-runs",[]);
   const pd=load("tk3-prof",null);profiles=pd&&Array.isArray(pd.profiles)?pd.profiles:[];
+  const nm=migrate();if(nm)setTimeout(()=>toast(`${nm} eigene Übungen haben jetzt Figuren`),600);
   renderTop();
   if(!profiles.length){sheetMode="who";showSheet();renderWho()}else{ensureSel();persist();renderAll();renderRemind()}
   const te=load("tk3-rest",0);if(te>Date.now()){tEnd=te;showTimer()}

@@ -461,7 +461,7 @@ function buildScene(ex, C) {
         const L = Math.max(2 * hz + 14, 16), m = add(new THREE.CylinderGeometry(1.2, 1.2, L, 12), mMetal); m.rotation.x = Math.PI / 2;
         props.push(j => m.position.copy(j.hm));
       }
-    } else if (pr.t === "band") band(pr.a, typeof pr.b === "string" ? pr.b : v2(pr.b));
+    } else if (pr.t === "band") band(typeof pr.a === "string" ? pr.a : v2(pr.a), typeof pr.b === "string" ? pr.b : v2(pr.b));
   }
 
   function pose(j) {

@@ -150,6 +150,10 @@ export const X3 = {
   bandtriceps: { hz: 5, ez: 12 },
   bandpress: { hz: 14, ez: 22 },
   bandpushup: { sym: true, hz: 22, ez: 26, reach: { pt: "to" }, thumbT: 0 },
+  // ---- aus den eigenen Übungen des Nutzers (1.8) ----
+  bbsquat: { sym: true, hz: 25, ez: 30, thumbT: 0 },
+  bandrow: { sym: true, hz: 12, ez: 16 },
+  bandfacepull: { sym: true, hz: 8, ez: 25 },
 };
 
 
@@ -517,6 +521,23 @@ export const H3 = {
     mark("Ellbogen", "top", "Die Ellbogen etwa 45° vom Körper, nicht ganz zur Seite.", "el1", "Ellbogen 45°"),
     { t: "Arme", view: "side", txt: "Vorn fast strecken, aber nicht durchdrücken.", draw: [{ k: "angle", at: "el1", a: "sh1", b: "h1", max: 176, name: "Ellbogen", when: "B" }] },
     upright(8, "Rumpf fest, Schrittstellung gibt Halt.", "Rumpf"),
+  ],
+  bbsquat: [
+    { t: "Rücken", view: "side", txt: "Rücken gerade, Brust raus. Der Oberkörper neigt sich höchstens etwa 45° nach vorn.",
+      draw: [{ k: "spine", label: "Rücken gerade" }, { k: "dir", a: "hip", b: "sh", ref: "up", max: 45, name: "Neigung" }] },
+    kneeLine([1, 2], "Die Knie zeigen über die Fußspitzen und knicken nicht nach innen."),
+    kneeAngle(90, "Nur so tief, wie es schmerzfrei geht. Grün: Knie nicht enger als 90°. Tiefer nur, wenn das Knie gut mitmacht."),
+    { t: "Stangenweg", view: "side", txt: "Die Stange bleibt über der Fußmitte, das Gewicht auf der ganzen Sohle.",
+      draw: [{ k: "plumb", p: "h1", ref: "an1", dx: 5, tol: 16, label: "Über der Fußmitte" }] },
+  ],
+  bandrow: [
+    { t: "Rücken", view: "side", txt: "Aufrecht sitzen, der Rücken bleibt gerade und wird nicht rund.",
+      draw: [{ k: "spine", label: "Rücken gerade" }, { k: "dir", a: "hip", b: "sh", ref: "up", max: 15, name: "Neigung" }] },
+    mark("Ellbogen", "top", "Zum Bauch ziehen, Ellbogen nah am Körper, Schulterblätter zusammen.", "el1", "Ellbogen nah am Körper"),
+  ],
+  bandfacepull: [
+    mark("Ellbogen", "front", "Band zum Gesicht ziehen, Ellbogen hoch und nach außen.", "el1", "Ellbogen hoch und außen"),
+    upright(10, "Aufrecht stehen, nicht nach hinten lehnen.", "Haltung"),
   ],
   bandpushup: [
     bodyLine(165, "Der Körper bildet eine Linie: Hüfte nicht durchhängen lassen und nicht hochstrecken."),

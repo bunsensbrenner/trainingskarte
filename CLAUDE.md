@@ -42,7 +42,7 @@ Web-App, die man in Safari über »Zum Home-Bildschirm« installiert. Läuft off
 - Prüfen: in der Browser-Konsole `audit(EX.id)` (Geräte im Körper, Teile unter dem Boden) und `checkHints(EX.id)` aus fig3d.js. Stand 1.5: alles sauber bis auf 2 Einheiten bei Kurzhantel-Bankdrücken (Hantel berührt Brust).
 - Posen in `uebungen.js` korrigiert (gilt auch für 2D): Liegestütz, Rudern am Kabel, Kreuzheben, Rumänisches Kreuzheben, Hip Thrust, (einbeinige) Glute Bridge, Australian Rows.
 - Technik-Hinweise (seit 1.3): Knopf »Hinweise« in der 3D-Ansicht, je Hinweis Linien/Winkelbögen/Schilder und passende Ansicht. Daten in `H3` in `fig3d-daten.js` (Bausteine spine, dir, angle, straight, plumb, track, heel, mark; Erklärung oben in der Datei). Grün = im guten Bereich, Gelb = Grenze. Winkel sind allgemeine, vorsichtige Richtwerte. Grenzwerte so gewählt, dass die Vorführ-Figur grün bleibt; gelb nur mit Absicht (Kniewinkel bei Goblet/Box Squat). Prüfen: in der Browser-Konsole `checkHints(EX.id)` aus fig3d.js.
-- Welche Übungen den 3D-Knopf haben, steht in `D3` in `app.js` (muss zu den Schlüsseln von `X3` passen). Stand 1.7: alle 72 eingebauten Übungen. Eigene Übungen können über »Figur wie …« (`fig`) die Figur einer eingebauten leihen (`figOf()` in app.js).
+- Welche Übungen den 3D-Knopf haben, steht in `D3` in `app.js` (muss zu den Schlüsseln von `X3` passen). Stand 1.8: alle 75 eingebauten Übungen. Eigene Übungen können über »Figur wie …« (`fig`) die Figur einer eingebauten leihen (`figOf()` in app.js).
 - Wände werden durchsichtig, wenn sie zwischen Kamera und Figur stehen. `snap()` in fig3d.js macht ein Standbild (für Tests und spätere Vorschaubilder).
 - Seit 1.6 sind auch die Bilder in der App 3D: die große Figur oben in der Übung läuft live (`mountStage`, ein gemeinsamer Zeichner, ca. 30 Bilder/s, stoppt beim Schließen über `stop3d()` in app.js), die kleinen Listenbilder sind Standbilder (`thumb`, ca. 11 ms je Bild am Mac, im Speicher gemerkt, werden erst beim Sichtbarwerden gezeichnet). Schalter »3D-Figuren« in den Einstellungen (`set.fig3d`) schaltet zurück auf die flachen Figuren.
 
@@ -53,7 +53,7 @@ Web-App, die man in Safari über »Zum Home-Bildschirm« installiert. Läuft off
 - Alle Übungen bearbeitbar. Eingebaute: Änderungen in `tk3-edit` (`edits`), Original in `ORIG`, »Auf Original zurücksetzen«. In der Sicherung als `edits`.
 - Übungsart »Band« (`type:"band"`): Bandstärke 1–5 (extra leicht … extra schwer) im Feld `w`, dazu Wiederholungen. Gilt für alle Loopband-Übungen.
 - 12 neue Loopband-Übungen: clamshell, monsterwalk, bandbridge, bandsquat, firehydrant, donkeykick, kickback, pullapart, bandcurl, bandtriceps, bandpress, bandpushup. Nur unter »Übungen«, in keinem Startplan (so gewünscht).
-- Offen: die eigenen Übungen des Nutzers aus seiner Sicherung als echte Übungen mit Figur übernehmen (Sicherungsdatei kommt in den Projektordner, nicht in Git).
+- Seit 1.8: die eigenen Übungen des Nutzers (Sicherung vom 1.12.2026) sind eingebaut: Squats mit Langhantel → `bbsquat` (neu), Kniebeugen Loop Band → `bandsquat`, Rudern mit Band → `bandrow` (neu), Facepulls mit Band → `bandfacepull` (neu), Plank → `plank`. `migrate()` in app.js stellt Pläne, Verlauf, Notizen und Tausch beim Start und nach dem Laden einer Sicherung automatisch um (Liste `MIG`, nach ID). Alte Band-Einträge 2/3 gelten jetzt als Stufe leicht/mittel.
 
 ## Bekannte Grenzen
 - Bei gesperrtem Handy klingelt der Timer nicht zuverlässig.
