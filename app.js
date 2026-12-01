@@ -5,6 +5,13 @@ const svg=(ex,t)=>`<svg viewBox="0 -56 200 184" aria-hidden="true">${ex.A?figSVG
 const dec=x=>String(x??"").replace(".",",");
 const num=x=>{const v=parseFloat(String(x??"").replace(",","."));return isFinite(v)?v:0};
 const exList=()=>Object.values(EX).filter(e=>!e.off);
+/* Suche: Groß/klein, Umlaute (ä/ae/a) und ß egal */
+const fold=t=>String(t||"").toLowerCase().replace(/ß/g,"ss");
+const foldA=t=>fold(t).replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue");
+const foldB=t=>fold(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const exText=e=>[e.name,...(e.how||[]),(CATS.find(c=>c[0]===e.cat)||[])[1],...(e.need||[]).flatMap(n=>n.split("|").map(g=>(GEARS.find(x=>x[0]===g)||[])[1]))].join(" ");
+const matches=(e,q)=>{const w=foldA(q).trim().split(/\s+/).filter(Boolean),v=foldB(q).trim().split(/\s+/).filter(Boolean);if(!w.length)return true;const ta=foldA(exText(e)),tb=foldB(exText(e));return w.every((x,i)=>ta.includes(x)||tb.includes(v[i]||x))};
+let libQ="",pickQ="";
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const fmtDay=t=>{const d=new Date(t);return d.toLocaleDateString("de-DE",Object.assign({weekday:"short",day:"2-digit",month:"2-digit"},d.getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{}))};
@@ -43,6 +50,7 @@ function ord(p){const n=p.ex.length,o=order[ok_()];
   if(Array.isArray(o)&&o.length===n&&[...o].sort((a,b)=>a-b).every((x,i)=>x===i))return o;return p.ex.map((_,i)=>i)}
 const ordChanged=p=>ord(p).some((x,i)=>x!==i);
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function undoToast(t){const el=$("#toast");el.innerHTML=`${esc(t)} <button class="link" id="undoset">Rückgängig</button>`;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,5000)}
 function startEdit(){const p=plan();work=p?clone(p):null;if(work)work.ex.forEach((r,i)=>r._i=i)}
 const cleanEx=ex=>ex.map(r=>{const o={id:r.id,sets:r.sets,reps:r.reps};if(r.orig&&!r.today)o.orig=r.orig;return o});
 const isTime=e=>e.type==="s"||e.type==="m";
@@ -108,22 +116,26 @@ function renderEdit(){
 function libRow(e,attr){return `<button class="row" ${attr}><div class="thumb" data-t3="${e.id}">${svg(e,1)}</div><div><div class="t">${esc(e.name)}${e.knee?'<span class="knee"></span>':""}</div><div class="d">${CATS.find(c=>c[0]===e.cat)[1]}</div></div><span class="eqtag">${e.eq?"Gerät":"ohne Gerät"}</span></button>`}
 function renderLib(){
   $("#libf").innerHTML=[["all","Alle"],["eq","Mit Gerät"],["bw","Ohne Gerät"]].map(([k,t])=>`<button class="chip" data-libf="${k}" aria-pressed="${k===libF}">${t}</button>`).join("");
-  $("#lib").innerHTML=CATS.map(([c,t])=>{const xs=exList().filter(e=>e.cat===c&&(libF==="all"||(libF==="eq")===e.eq));
+  const html=CATS.map(([c,t])=>{const xs=exList().filter(e=>e.cat===c&&(libF==="all"||(libF==="eq")===e.eq)&&matches(e,libQ));
     return xs.length?`<div class="grp"><h2>${t}</h2>${xs.map(e=>libRow(e,`data-lib="${e.id}"`)).join("")}</div>`:""}).join("");
+  $("#lib").innerHTML=html||`<p class="sub" style="margin-top:18px">Keine Übung gefunden zu „${esc(libQ)}“.</p>`;
 }
 /* ---------- sheets ---------- */
 let open=-1,raf=0;
 function showSheet(){document.body.classList.add("so");$("#sheet").hidden=false;document.body.style.overflow="hidden";$("#sheet").scrollTop=0}
+function pickRes(r){const xs=exList().filter(e=>(pickQ?matches(e,pickQ):e.cat===pickCat)&&(!r||e.id!==r.id));return xs.length?xs.map(e=>libRow(e,`data-pick="${e.id}"`)).join(""):`<p class="sub">Keine Übung gefunden.</p>`}
 function renderPicker(adding){
   const p=adding?(work||plan()):plan(),r=adding?null:rowAt(p,open),cur=r?EX[r.id]:null;pickCat=pickCat||(cur?cur.cat:"legs");
   $("#sheet").innerHTML=`<div class="bar"><span class="sub">${cur?"Ersetzt: "+esc(cur.name):"Zu „"+esc(p.title)+"“ hinzufügen"}</span><button class="icon" id="pickclose" aria-label="Zurück">${ICON.close}</button></div>
   <div class="wrap" style="padding-top:4px"><h2 id="sh-title">${cur?"Übung tauschen":"Übung hinzufügen"}</h2>
   ${cur?`<div class="seg two"><button data-perm="0" aria-pressed="${!swapPerm}">Nur heute</button><button data-perm="1" aria-pressed="${swapPerm}">Dauerhaft</button></div><div class="sub">${swapPerm?"Ändert deinen Plan auch für die nächsten Male.":"Dein Plan bleibt unverändert."}</div>`:""}
-  <div class="chips">${CATS.map(([c,t])=>`<button class="chip" data-pcat="${c}" aria-pressed="${c===pickCat}">${t}</button>`).join("")}</div>
+  <input type="search" id="pickq" class="search" placeholder="Übung suchen" aria-label="Übung suchen" value="${esc(pickQ)}" autocomplete="off">
+  <div class="chips" ${pickQ?"hidden":""} id="pickcats">${CATS.map(([c,t])=>`<button class="chip" data-pcat="${c}" aria-pressed="${c===pickCat}">${t}</button>`).join("")}</div>
   ${r&&r.orig?`<div class="swap"><button id="unswap">Original: ${esc(EX[r.orig].name)}</button></div>`:""}
-  ${exList().filter(e=>e.cat===pickCat&&(!r||e.id!==r.id)).map(e=>libRow(e,`data-pick="${e.id}"`)).join("")}</div>`;
+  <div id="pickres">${pickRes(r)}</div></div>`;
   $("#sheet").scrollTop=0;
 }
+const noteHTML=e=>{const p=prof();if(!p)return "";const v=(p.notes||{})[e.id]||"";return `<label class="lbl exnote">Meine Notiz zu dieser Übung<textarea data-exnote="${e.id}" rows="2" maxlength="1000" placeholder="z. B. Sitz Stufe 4, enger Griff">${esc(v)}</textarea></label>`};
 function renderLibSheet(){
   const e=EX[libId],last=lastFor(e.id);
   $("#sheet").innerHTML=`<div class="bar"><span class="sub">${CATS.find(c=>c[0]===e.cat)[1]} · ${e.eq?"mit Gerät":"ohne Gerät"}${e.off?" · ausgeblendet":""}</span><button class="icon" id="close" aria-label="Schließen">${ICON.close}</button></div>
@@ -131,6 +143,7 @@ function renderLibSheet(){
   <div class="wrap" style="padding-top:16px"><h2 id="sh-title">${esc(e.name)}</h2>
   <div class="target"><div><b>${esc(e.reps)}</b><span>${e.type==="s"?"Sekunden":e.type==="m"?"Meter":"Wiederholungen"} pro Satz</span></div>${e.rest?`<div><b>${e.rest} s</b><span>Pause</span></div>`:""}</div>
   <ol class="steps">${e.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+  ${noteHTML(e)}
   <div class="lastline">${last?"Letztes Mal: "+esc(fmt(last,e.type)):""}</div>
   ${e.custom?`<div class="swap"><button data-cedit="${e.id}">Bearbeiten</button></div>`:""}
   <div id="prog">${progHTML(e.id)}</div></div>`;
@@ -165,6 +178,7 @@ function renderSheet(){
   if(sheetMode==="plates")return renderPlates();
   if(sheetMode==="rimp")return renderRimp();
   if(picker)return renderPicker(false);
+  sdelArm=-1;
   const p=plan(),r=rowAt(p,open),e=EX[r.id],s=sets(p,open),last=lastFor(e.id),tr=topReps(r.reps);
   const hit=last&&tr&&last.length>=r.sets&&last.every(x=>+x.r>=tr);
   const tip=hit?(e.type==="kg"?"Letztes Mal alles geschafft: heute etwas mehr Gewicht.":"Letztes Mal alles geschafft: schwierigere Variante oder länger."):"";
@@ -174,6 +188,7 @@ function renderSheet(){
    <h2 id="sh-title">${esc(e.name)}</h2>
    <div class="target"><div><b>${r.sets} × ${esc(r.reps)}</b><span>${e.type==="s"?"Sekunden":e.type==="m"?"Meter":"Wiederholungen"}</span></div>${e.rest?`<div><b>${e.rest} s</b><span>Pause</span></div>`:""}</div>
    <ol class="steps">${e.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol>
+   ${noteHTML(e)}
    <div class="swap"><button id="swapbtn">Übung tauschen</button><button id="progbtn">Fortschritt</button>${isBar(e)?'<button id="platebtn">Scheiben</button>':""}</div>
    ${r.orig&&EX[r.orig]?`<div class="swapped" style="margin-top:8px">${r.today?"Nur heute":"Getauscht"}, statt ${esc(EX[r.orig].name)}</div>`:""}
    <div class="lastline">${last?"Letztes Mal: "+esc(fmt(last,e.type)):"Noch keine Werte"}${tip?` · <span class="hint">${tip}</span>`:""}</div>
@@ -184,7 +199,8 @@ function renderSheet(){
   </div>`;
   animate(e);
 }
-const setRows=(e,s)=>s.map((x,i)=>{const h=hint(e.id,s,i);return `<div class="set ${e.type==="s"?"hold":isTime(e)?"one":""}"><span>${i+1}</span>${isTime(e)
+let sdelArm=-1,sdelUndo=null;
+const setRows=(e,s)=>s.map((x,i)=>{const h=hint(e.id,s,i);return `<div class="set ${e.type==="s"?"hold":isTime(e)?"one":""}"><button class="snum${sdelArm===i?" arm":""}" data-sdel="${i}" aria-label="${sdelArm===i?`Satz ${i+1} wirklich löschen`:`Satz ${i+1} löschen`}">${sdelArm===i?ICON.close:i+1}</button>${isTime(e)
      ?`<input inputmode="decimal" placeholder="${esc(h.r?dec(h.r):unit[e.type])}" aria-label="Satz ${i+1} ${unit[e.type]}" data-i="${i}" data-f="r" value="${esc(dec(x.r))}">${e.type==="s"?`<button class="tick play" data-hold="${i}" aria-label="Satz ${i+1} Zeit starten">${ICON.play}</button>`:""}`
      :`<input inputmode="decimal" placeholder="${esc(h.w?dec(h.w):unit[e.type])}" aria-label="Satz ${i+1} Gewicht" data-i="${i}" data-f="w" value="${esc(dec(x.w))}"><input inputmode="numeric" placeholder="${esc(h.r?dec(h.r):"Wdh.")}" aria-label="Satz ${i+1} Wiederholungen" data-i="${i}" data-f="r" value="${esc(dec(x.r))}">`}
      <button class="tick" data-tick="${i}" aria-pressed="${!!x.ok}" aria-label="Satz ${i+1} erledigt">${ICON.check}</button></div>`}).join("");
@@ -411,7 +427,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.libf){libF=b.dataset.libf;renderLib();return}
   if(b.dataset.lib){libId=b.dataset.lib;sheetMode="lib";open=0;showSheet();renderSheet();return}
   if(b.dataset.perm){swapPerm=b.dataset.perm==="1";renderPicker(false);return}
-  if(b.id==="swapbtn"){cancelAnimationFrame(raf);stop3d();picker=true;pickCat=null;swapPerm=false;renderSheet();return}
+  if(b.id==="swapbtn"){cancelAnimationFrame(raf);stop3d();picker=true;pickCat=null;pickQ="";swapPerm=false;renderSheet();return}
   if(b.id==="pickclose"){if(sheetMode==="add"){closeSheet();return}picker=false;renderSheet();return}
   if(b.dataset.pcat){pickCat=b.dataset.pcat;renderPicker(sheetMode==="add");return}
   if(b.dataset.pick&&sheetMode==="add"){const e=EX[b.dataset.pick];if(!work)startEdit();work.ex.push({id:e.id,sets:3,reps:e.reps});closeSheet();return}
@@ -439,18 +455,21 @@ document.addEventListener("click",ev=>{
     saveProfiles();closeSheet();toast(`„${np.title}“ gespeichert in ${pr.modes[sMode].label}`);return}
   if(gen&&genClick(b))return;
   if(b.id==="genplan"){openGen();return}
-  if(b.id==="addex"){sheetMode="add";pickCat=null;open=0;showSheet();renderPicker(true);return}
+  if(b.id==="addex"){sheetMode="add";pickCat=null;pickQ="";open=0;showSheet();renderPicker(true);return}
   if(b.dataset.rm!=null){work.ex.splice(+b.dataset.rm,1);renderList();return}
   if(b.id==="delplan"){if(!delArm){delArm=true;renderList();return}const ps=prof().modes[mode].plans;ps.splice(ps.findIndex(x=>x.id===planId),1);planId=null;delArm=false;saveProfiles();startEdit();renderTop();renderList();return}
   if(b.id==="resettpl"){if(!rstArm){rstArm=true;const st=scrollY;renderList();scrollTo(0,st);return}rstArm=false;snapshot();
     const p=prof(),fresh=newProfile(p.name,p.tpl||"leer");for(const o of [draft,order,swaps])for(const k of Object.keys(o))if(k.startsWith(p.id+":"))delete o[k];p.modes=fresh.modes;for(const m of Object.values(p.modes))for(const x of m.plans)x.id=x.id.replace(fresh.id,p.id);mode=planId=null;editing=false;work=null;saveProfiles();renderTop();renderList();toast("Startpläne geladen. Rückgängig in den Einstellungen");return}
   if(b.dataset.open!=null)return openSheet(+b.dataset.open);
   if(b.id==="close")return closeSheet();
-  if(b.dataset.tick!=null){unlock();const p=plan(),e=EX[rowAt(p,open).id],s=sets(p,open),i=+b.dataset.tick,x=s[i];x.ok=!x.ok;
+  if(b.dataset.tick!=null){unlock();sdelArm=-1;const p=plan(),e=EX[rowAt(p,open).id],s=sets(p,open),i=+b.dataset.tick,x=s[i];x.ok=!x.ok;
     if(x.ok){const h=hint(e.id,s,i);if(!x.w&&!isTime(e)&&(e.type==="kg"||!x.r))x.w=h.w;if(!x.r)x.r=h.r}
     persist();redrawSets();const nb=$(`[data-tick="${i}"]`);if(nb)nb.focus({preventScroll:true});
     if(x.ok&&!hold)startRest(e.rest);return}
-  if(b.id==="addset"){sets(plan(),open).push({w:"",r:"",ok:false});persist();renderSheet();return}
+  if(b.id==="addset"){sdelArm=-1;sets(plan(),open).push({w:"",r:"",ok:false});persist();redrawSets();return}
+  if(b.dataset.sdel!=null){const i=+b.dataset.sdel,p=plan(),s=sets(p,open);if(sdelArm!==i){sdelArm=i;redrawSets();toast("Nochmal tippen zum Löschen");return}
+    sdelArm=-1;sdelUndo={k:dk(open),i,x:s.splice(i,1)[0]};persist();redrawSets();undoToast("Satz gelöscht");return}
+  if(b.id==="undoset"){const u=sdelUndo;sdelUndo=null;if(u&&draft[u.k]){draft[u.k].splice(Math.min(u.i,draft[u.k].length),0,u.x);persist();redrawSets()}$("#toast").hidden=true;return}
   if(b.id==="prev"){const o=ord(plan()),k=o.indexOf(open);if(k>0)open=o[k-1];renderSheet();$("#sheet").scrollTop=0;return}
   if(b.id==="next"){const o=ord(plan()),k=o.indexOf(open);if(k>=o.length-1){closeSheet();$("#finish").scrollIntoView({behavior:"smooth"});return}open=o[k+1];renderSheet();$("#sheet").scrollTop=0;return}
   if(b.id==="tskip"){if(hold)holdStop();else hideTimer();return}
@@ -795,7 +814,8 @@ function cleanBackup(d){
   const exs=a=>arr(a).map(r=>{if(!r||!known(r.id)){lost++;return null}const o={id:r.id,sets:int(r.sets,1,10,3),reps:str(r.reps,20)||"10"};if(known(r.orig))o.orig=r.orig;return o}).filter(Boolean);
   const pr=d.profiles.map(p=>{const modes={};for(const [k,m] of Object.entries(p.modes||{}))if(/^\w{1,20}$/.test(k)&&m)modes[k]={label:str(m.label,30)||k,plans:arr(m.plans).map(x=>({id:sid(x.id),title:str(x.title,60)||"Plan",min:int(x.min,1,300,45),ex:exs(x.ex)}))};
     if(!Object.keys(modes).length)modes.gym={label:"Gym",plans:[]};
-    return {id:sid(p.id),name:str(p.name,40)||"Profil",pain:str(p.pain,40),tpl:Object.hasOwn(TPL,p.tpl)?p.tpl:"leer",goal:int(p.goal,1,14,3),modes}});
+    const notes={};if(p.notes&&typeof p.notes==="object")for(const [id,t] of Object.entries(p.notes))if(known(id)&&String(t??"").trim())notes[id]=str(t,1000);
+    return {id:sid(p.id),name:str(p.name,40)||"Profil",pain:str(p.pain,40),tpl:Object.hasOwn(TPL,p.tpl)?p.tpl:"leer",goal:int(p.goal,1,14,3),modes,notes}});
   const lg=arr(d.logs).filter(l=>l&&tsOk(l.ts)).map(l=>{const entries={};for(const [id,s] of Object.entries(l.entries||{})){if(!known(id)){lost++;continue}entries[id]=arr(s).filter(x=>x&&typeof x==="object").map(x=>({w:nw(x.w),r:nw(x.r),ok:!!x.ok}))}
     return {id:l.id&&/^[\w-]{1,60}$/.test(l.id)?l.id:uid("l"),ts:l.ts,pid:str(l.pid,60),plan:str(l.plan,60),title:str(l.title,100),entries,pain:pn(l.pain),painLabel:str(l.painLabel,40),note:str(l.note,1000)}});
   const rn=arr(d.runs).filter(r=>r&&tsOk(r.ts)).map(r=>{const o={id:sid(r.id),ts:r.ts,pid:str(r.pid,60),km:Math.min(500,Math.max(0,num(r.km))),sec:int(r.sec,0,360000,0),pain:pn(r.pain),painLabel:str(r.painLabel,40),note:str(r.note,1000)};
@@ -906,6 +926,9 @@ function xClick(b){const d=b.dataset;
 }
 function readRun(){erun.ts=atDay($("#rdate").value,erun.ts);erun.km=Math.min(500,Math.max(0,num($("#rkm").value)));erun.sec=Math.min(360000,parseDur($("#rdur").value));erun.note=$("#rnote").value.trim()}
 function xInput(i){const d=i.dataset;
+  if(i.id==="libq"){libQ=i.value;renderLib();return true}
+  if(i.id==="pickq"){pickQ=i.value;const adding=sheetMode==="add",p=adding?(work||plan()):plan(),r=adding?null:rowAt(p,open);$("#pickres").innerHTML=pickRes(r);$("#pickcats").hidden=!!pickQ;return true}
+  if(d.exnote){const p=prof();if(p){p.notes=p.notes||{};const v=i.value.slice(0,1000);if(v.trim())p.notes[d.exnote]=v;else delete p.notes[d.exnote];clearTimeout(xInput.nt);xInput.nt=setTimeout(saveProfiles,400)}return true}
   if(i.id==="gans"){gen.ans=i.value;return true}
   if(i.id==="plw"){platesW=i.value.replace(",",".");$("#plres").innerHTML=platesRes();return true}
   if(i.id==="bkfile"||i.id==="runfile"){return true}

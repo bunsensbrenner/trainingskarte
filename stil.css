@@ -63,8 +63,8 @@ html.v3open,html.v3open body{overflow:hidden}
 .target{display:flex;gap:18px;margin:14px 0 4px;flex-wrap:wrap}
 .target b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}.target span{font-size:13px;color:var(--mute)}
 .sets{display:grid;gap:8px;margin-top:14px}
-.set{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
-.set.one{grid-template-columns:24px minmax(0,1fr) 52px}
+.set{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
+.set.one{grid-template-columns:34px minmax(0,1fr) 52px}
 .set>span{font-weight:700;color:var(--mute);text-align:center}
 input,textarea{font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:12px;padding:12px;min-height:48px;width:100%}
 .tick{border:0;border-radius:12px;background:var(--card);min-height:48px;display:grid;place-items:center;color:var(--mute)}
@@ -151,7 +151,7 @@ button,.filebtn{-webkit-tap-highlight-color:transparent;touch-action:manipulatio
 .sech{margin:34px 0 4px}
 .seg.two{grid-template-columns:1fr 1fr;margin:12px 0 6px}
 .nofig path{stroke:var(--far);stroke-width:9;stroke-linecap:round;fill:none}
-.set.hold{grid-template-columns:24px minmax(0,1fr) 52px 52px}
+.set.hold{grid-template-columns:34px minmax(0,1fr) 52px 52px}
 .tick.play{color:var(--acc)}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75}
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block}
@@ -189,3 +189,10 @@ button.log{width:100%;border:0;border-bottom:1px solid var(--line);background:no
 .help p{margin:0 0 12px}
 .splits{display:grid;gap:4px;margin-top:8px}.splits div{display:grid;grid-template-columns:26px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:14px}
 .splits span{color:var(--mute);text-align:right}.splits i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--acc)}.splits b{font-variant-numeric:tabular-nums}
+
+/* Satz löschen, Suche, Übungsnotiz */
+.snum{border:0;background:none;font-weight:700;color:var(--mute);min-height:44px;border-radius:10px;padding:0;display:grid;place-items:center;font-size:16px}
+.snum.arm{background:#d93025;color:#fff}.snum svg{width:18px;height:18px}
+.search{margin-top:14px;-webkit-appearance:none;appearance:none}
+.exnote textarea{min-height:0;resize:vertical;font-size:15px}
+.toast .link{color:var(--acc);min-height:0;margin-left:8px;font-size:15px}
