@@ -155,7 +155,7 @@ const EX={
   how:["Auf der Seite liegen, Beine gestreckt.","Oberes Bein leicht nach hinten gedreht anheben.","Langsam ablassen. Becken bleibt ruhig."],
   anchor:{pt:"hip",at:[100,115]},props:[{t:"mat"}],
   A:S({sp:-90,a1:4,f1:30,a2:-90,f2:-90,t1:90,s1:90,t2:91,s2:91}),B:S({sp:-90,a1:4,f1:30,a2:-90,f2:-90,t1:124,s1:124,t2:91,s2:91})},
- hipabd:{name:"Hüftabduktion mit Band, stehend",knee:1,type:"bw",rest:30,
+ hipabd:{name:"Hüftabduktion mit Band, stehend",knee:1,type:"band",rest:30,
   how:["Band über den Knöcheln, an einer Wand abstützen.","Bein gestreckt zur Seite heben.","Langsam zurück. Oberkörper bleibt gerade."],
   anchor:{pt:"an2",at:[96,121]},props:[{t:"band",a:"an1",b:"an2"}],
   A:S({a2:-20,f2:-30,t1:4,s1:4,t2:-2,s2:-2}),B:S({sp:176,a2:-20,f2:-30,t1:32,s1:32,t2:-2,s2:-2})},
@@ -163,7 +163,7 @@ const EX={
   how:["Rückenlage, ein Fuß am Boden, das andere Bein gestreckt.","Hüfte hochdrücken, Becken bleibt gerade.","Oben kurz halten, langsam ablassen."],
   anchor:{pt:"sh",at:[50,117]},props:[{t:"mat"}],
   A:S({sp:-90,a1:90,f1:90,a2:90,f2:90,t1:135,s1:35,t2:135,s2:135,ft1:90}),B:S({sp:-70,a1:92,f1:92,a2:92,f2:92,t1:110,s1:25,t2:110,s2:110,ft1:90})},
- bandwalk:{name:"Seitschritte mit Band",knee:1,type:"bw",rest:30,
+ bandwalk:{name:"Seitschritte mit Band",knee:1,type:"band",rest:30,
   how:["Band über den Knöcheln, leicht in die Knie.","Seitlich schrittweise gehen, Spannung halten.","Knie zeigen nach vorn."],
   anchor:GR,props:[{t:"band",a:"an1",b:"an2"}],
   A:S({a1:12,f1:40,a2:-12,f2:-40,t1:8,s1:2,t2:-8,s2:-2,ft1:90,ft2:-90}),B:S({a1:12,f1:40,a2:-12,f2:-40,t1:24,s1:8,t2:-24,s2:-8,ft1:90,ft2:-90})},
@@ -287,11 +287,11 @@ Object.assign(EX,{
   how:["Knie und Hand einer Seite auf die Bank, Rücken gerade.","Hantel zur Hüfte ziehen, Ellbogen nah am Körper.","Langsam ablassen. Beide Seiten gleich viele Wiederholungen."],
   anchor:{pt:"an1",at:[80,121]},props:[{t:"bench",x:50,y:89,w:116},{t:"db",at:["h1"]}],
   A:S({sp:95,a1:0,f1:0,a2:0,f2:75,t1:-12,s1:-4,t2:0,s2:-90,ft2:-100}),B:S({sp:95,a1:-62,f1:10,a2:0,f2:75,t1:-12,s1:-4,t2:0,s2:-90,ft2:-100})},
- dorsiflex:{name:"Fußheben mit Band",knee:1,type:"bw",rest:20,
+ dorsiflex:{name:"Fußheben mit Band",knee:1,type:"band",rest:20,
   how:["Sitzen, Bein gestreckt, Band vorn befestigt und um den Fußrücken gelegt.","Zehen gegen den Widerstand zu dir heranziehen.","Langsam zurück. Stärkt das Sprunggelenk."],
   anchor:{pt:"hip",at:[60,118]},props:[{t:"mat"},{t:"cable",from:[196,96],to:"to1"}],
   A:S({sp:186,a1:30,f1:60,a2:26,f2:56,t1:90,s1:90,t2:92,s2:92,ft1:150,ft2:150}),B:S({sp:186,a1:30,f1:60,a2:26,f2:56,t1:90,s1:90,t2:92,s2:92,ft1:205,ft2:150})},
- anklerot:{name:"Fuß nach außen und innen gegen Band",knee:1,type:"bw",rest:20,
+ anklerot:{name:"Fuß nach außen und innen gegen Band",knee:1,type:"band",rest:20,
   how:["Sitzen, Band seitlich befestigt und um den Vorfuß gelegt.","Fuß langsam nach außen drehen, dann Seite des Bands wechseln und nach innen.","Nur das Sprunggelenk bewegt sich, das Knie bleibt ruhig."],
   anchor:{pt:"hip",at:[60,118]},props:[{t:"mat"},{t:"band",a:"to1",b:[196,112]}],
   A:S({sp:186,a1:30,f1:60,a2:26,f2:56,t1:90,s1:90,t2:92,s2:92,ft1:166,ft2:180}),B:S({sp:186,a1:30,f1:60,a2:26,f2:56,t1:90,s1:90,t2:92,s2:92,ft1:196,ft2:180})},
@@ -342,6 +342,59 @@ for(const [k,v] of Object.entries({wallsit:["legs",0,"30–45"],walltoeraise:["l
 const KNIEVIDEO={id:"h-video",title:"Läuferknie-Routine",min:25,ex:[R("wallsit",3,"30–45"),R("walltoeraise",3,"15"),R("wallsitband",3,"30"),R("slcalf",3,"12 / Seite"),R("stepdown",3,"10 / Seite"),R("hipdrop",3,"12 / Seite"),R("tibraise",3,"15"),R("sideraise",3,"15 / Seite"),R("hiprot",2,"5 / Richtung")]};
 PLANS.home.plans.splice(1,0,KNIEVIDEO);
 
+/* ---------- Loopband-Übungen (1.7) ---------- */
+Object.assign(EX,{
+ clamshell:{name:"Clamshell mit Band",knee:1,type:"band",rest:30,
+  how:["Auf der Seite liegen, Hüfte und Knie gebeugt, Füße zusammen. Band knapp über den Knien.","Oberes Knie gegen das Band öffnen, die Füße bleiben zusammen.","Langsam schließen. Das Becken bleibt ruhig und rollt nicht nach hinten."],
+  anchor:{pt:"hip",at:[100,115]},props:[{t:"mat"},{t:"band",a:"k1",b:"k2"}],
+  A:S({sp:-90,a1:4,f1:30,a2:-90,f2:-90,t1:135,s1:45,t2:135,s2:45}),B:S({sp:-90,a1:4,f1:30,a2:-90,f2:-90,t1:158,s1:50,t2:135,s2:45})},
+ monsterwalk:{name:"Monster Walk mit Band",knee:1,type:"band",rest:30,
+  how:["Band über den Knöcheln oder Knien, leicht in die Knie, Oberkörper leicht nach vorn.","Schräg nach vorn außen schreiten, dann mit dem anderen Bein. Spannung halten.","Knie zeigen über die Fußspitzen und fallen nicht nach innen."],
+  anchor:GR,props:[{t:"band",a:"an1",b:"an2"}],
+  A:S({sp:170,a1:30,f1:70,a2:30,f2:70,t1:24,s1:-12,t2:24,s2:-12}),B:S({sp:170,a1:30,f1:70,a2:30,f2:70,t1:44,s1:-6,t2:18,s2:-16})},
+ bandbridge:{name:"Glute Bridge mit Band",knee:1,type:"band",rest:30,
+  how:["Rückenlage, Füße hüftbreit aufgestellt, Band knapp über den Knien.","Knie leicht gegen das Band nach außen drücken und die Hüfte hochschieben.","Oben kurz halten, langsam ablassen. Knie fallen nicht nach innen."],
+  anchor:{pt:"sh",at:[50,117]},props:[{t:"mat"},{t:"band",a:"k1",b:"k2"}],
+  A:S({sp:-90,a1:90,f1:90,a2:90,f2:90,t1:135,s1:35,t2:133,s2:33,ft1:90,ft2:90}),B:S({sp:-70,a1:92,f1:92,a2:92,f2:92,t1:110,s1:25,t2:108,s2:23,ft1:90,ft2:90})},
+ bandsquat:{name:"Kniebeuge mit Band",knee:1,type:"band",rest:45,
+  how:["Füße etwa schulterbreit, Band knapp über den Knien.","Hüfte nach hinten und unten, Knie drücken gegen das Band nach außen.","Nur so tief, wie es schmerzfrei geht, dann über die ganze Sohle hochdrücken."],
+  props:[{t:"band",a:"k1",b:"k2"}],
+  A:S({sp:178,a1:84,f1:86,a2:86,f2:88}),B:S({sp:150,a1:100,f1:100,a2:102,f2:102,t1:75,s1:-15,t2:73,s2:-17})},
+ firehydrant:{name:"Fire Hydrant mit Band",type:"band",rest:30,
+  how:["Vierfüßlerstand, Band knapp über den Knien.","Ein Knie gebeugt seitlich anheben, bis der Oberschenkel etwa waagerecht ist.","Langsam ablassen. Rücken und Becken bleiben ruhig, Seite wechseln."],
+  anchor:{pt:"k2",at:[86,119]},props:[{t:"mat"},{t:"band",a:"k1",b:"k2"}],
+  A:S({sp:106,a1:0,f1:0,a2:0,f2:0,t1:0,s1:-90,t2:0,s2:-90,ft1:-100,ft2:-100}),B:S({sp:106,a1:0,f1:0,a2:0,f2:0,t1:40,s1:-90,t2:0,s2:-90,ft1:-100,ft2:-100})},
+ donkeykick:{name:"Donkey Kick mit Band",type:"band",rest:30,
+  how:["Vierfüßlerstand, Band knapp über den Knien.","Ein Bein im 90-Grad-Winkel nach hinten oben drücken, Fußsohle zur Decke.","Langsam zurück. Kein Hohlkreuz, Seite wechseln."],
+  anchor:{pt:"k2",at:[86,119]},props:[{t:"mat"},{t:"band",a:"k1",b:"k2"}],
+  A:S({sp:106,a1:0,f1:0,a2:0,f2:0,t1:0,s1:-90,t2:0,s2:-90,ft1:-100,ft2:-100}),B:S({sp:106,a1:0,f1:0,a2:0,f2:0,t1:-92,s1:-180,t2:0,s2:-90,ft1:-95,ft2:-100})},
+ kickback:{name:"Kickback im Stand mit Band",type:"band",rest:30,
+  how:["Band um die Knöchel, mit den Händen an einer Wand abstützen.","Ein Bein gestreckt nach hinten führen, die Bewegung kommt aus dem Po.","Langsam zurück. Oberkörper ruhig, kein Hohlkreuz. Seite wechseln."],
+  anchor:{pt:"an2",at:[96,121]},props:[{t:"box",x:150,y:-40,w:6},{t:"band",a:"an1",b:"an2"}],
+  A:S({sp:172,a1:80,f1:80,a2:80,f2:80}),B:S({sp:170,a1:80,f1:80,a2:80,f2:80,t1:-30,s1:-30})},
+ pullapart:{name:"Band Pull-Apart",type:"band",rest:30,
+  how:["Aufrecht stehen, Band schulterbreit vor der Brust greifen, Arme fast gestreckt.","Band auseinanderziehen, bis es die Brust berührt. Schulterblätter zusammen.","Langsam zurück, Schultern bleiben unten."],
+  props:[{t:"band",a:"h1",b:"h2"}],
+  A:S({a1:90,f1:90,a2:88,f2:88}),B:S({a1:90,f1:90,a2:-80,f2:-80})},
+ bandcurl:{name:"Bizeps-Curl mit Band",type:"band",rest:45,
+  how:["Mit beiden Füßen auf das Band stellen, Enden greifen.","Hände zur Schulter beugen, Ellbogen bleiben am Körper.","Langsam ablassen, nicht schwingen."],
+  props:[{t:"band",a:"to1",b:"h1"},{t:"band",a:"to2",b:"h2"}],
+  A:S({a1:4,f1:6,a2:-4,f2:2}),B:S({a1:8,f1:158,a2:2,f2:150})},
+ bandtriceps:{name:"Trizeps-Strecken über Kopf mit Band",type:"band",rest:45,
+  how:["Schrittstellung, Band unter dem hinteren Fuß, Ende mit beiden Händen hinter dem Kopf.","Arme nach oben strecken, die Oberarme bleiben nah am Kopf.","Langsam beugen. Bauch fest, kein Hohlkreuz."],
+  props:[{t:"band",a:"h1",b:"an2"}],
+  A:S({a1:165,f1:-15,a2:165,f2:-15,t1:8,t2:-12}),B:S({a1:170,f1:172,a2:170,f2:172,t1:8,t2:-12})},
+ bandpress:{name:"Brustpresse mit Band im Stand",type:"band",rest:45,
+  how:["Band hinter dem Rücken auf Höhe der Achseln, Enden in den Händen, Schrittstellung.","Hände vor der Brust nach vorn drücken, bis die Arme fast gestreckt sind.","Langsam zurück, Ellbogen etwa 45 Grad vom Körper."],
+  props:[{t:"band",a:"h1",b:"sh"},{t:"band",a:"h2",b:"sh"}],
+  A:S({a1:-40,f1:90,a2:-40,f2:90,t1:10,t2:-12}),B:S({a1:85,f1:80,a2:85,f2:80,t1:10,t2:-12})},
+ bandpushup:{name:"Liegestütz mit Band",type:"band",rest:75,
+  how:["Band über den oberen Rücken legen, Enden unter den Händen festhalten.","Körper in einer Linie, Brust kontrolliert Richtung Boden senken.","Gegen das Band hochdrücken. Zu schwer: Hände erhöht oder ohne Band."],
+  anchor:{pt:"h1",at:[150,121]},props:[{t:"band",a:"h1",b:"sh"},{t:"band",a:"h2",b:"sh"}],
+  A:S({sp:110,a1:0,f1:0,a2:0,f2:0,t1:-70,s1:-70,t2:-70,s2:-70,ft1:20,ft2:20}),B:S({sp:92,a1:-105,f1:30,a2:-105,f2:30,t1:-88,s1:-88,t2:-88,s2:-88,ft1:2,ft2:2})},
+});
+for(const [k,v] of Object.entries({clamshell:["legs",0,"12–15 / Seite"],monsterwalk:["legs",0,"10 / Richtung"],bandbridge:["legs",0,"12–15"],bandsquat:["legs",0,"12–15"],firehydrant:["legs",0,"12 / Seite"],donkeykick:["legs",0,"12 / Seite"],kickback:["legs",0,"12 / Seite"],pullapart:["shoulders",0,"15–20"],bandcurl:["front",0,"12–15"],bandtriceps:["front",0,"12–15"],bandpress:["front",0,"12–15"],bandpushup:["front",0,"8–12"]})){EX[k].id=k;EX[k].cat=v[0];EX[k].eq=!!v[1];EX[k].reps=v[2]}
+
 /* ---------- Geräte & Übungsart (für den Plan-Generator) ---------- */
 const GEARS=[["db","Kurzhanteln"],["bb","Langhantel"],["cable","Kabelzug"],["mach","Maschinen"],["bench","Bank"],["bar","Klimmzugstange / Barren"],["kb","Kettlebell"],["band","Band / Miniband"],["box","Stufe / Box"]];
 /* je Eintrag: alle Elemente nötig, "a|b" = eins davon reicht */
@@ -350,10 +403,11 @@ const NEED={bench:["db","bench"],latpull:["cable"],row:["cable"],shpress:["db"],
  pullup:["bar"],dips:["bar"],invrow:["bar"],stepdown:["box"],deadhang:["bar"],tuck:["bar"],hipabd:["band"],bandwalk:["band"],
  dbrow:["db"],benchbb:["bb","bench"],deadlift:["bb"],bulgarian:["bench|box"],ohp:["bb"],latraise:["db|cable"],frontraise:["db|cable"],
  cablefly:["cable"],revfly:["cable"],onearmrow:["db","bench"],dorsiflex:["band"],anklerot:["band"],wallsitband:["band"],hipdrop:["box"]};
+for(const id of ["clamshell","monsterwalk","bandbridge","bandsquat","firehydrant","donkeykick","kickback","pullapart","bandcurl","bandtriceps","bandpress","bandpushup"])NEED[id]=["band"];
 /* c = Grundübung, a = Ergänzung, r = Stabilität/Reha, w = Aufwärmen */
 const KIND={};
 for(const id of ["bench","latpull","row","shpress","hipthrust","goblet","rdl","stepup","pullup","dips","pushup","invrow","bwsquat","benchbb","deadlift","bulgarian","ohp","dbrow","onearmrow","pikepush","revlunge"])KIND[id]="c";
-for(const id of ["sideraise","hipabd","slbridge","bandwalk","dorsiflex","anklerot","wallsit","walltoeraise","wallsitband","hipdrop","hiprot","balance","stepdown","tibraise"])KIND[id]="r";
+for(const id of ["clamshell","sideraise","hipabd","slbridge","bandwalk","dorsiflex","anklerot","wallsit","walltoeraise","wallsitband","hipdrop","hiprot","balance","stepdown","tibraise"])KIND[id]="r";
 for(const id of Object.keys(EX)){if(!KIND[id])KIND[id]=EX[id].cat==="warm"?"w":"a";EX[id].need=NEED[id]||[];EX[id].kind=KIND[id]}
 /* „gelenkschonend“: Übungen mit hoher Wirbelsäulen-, Knie- oder Sprunggelenkslast */
 const HARSH=["deadlift","ohp","bulgarian","revlunge","askip","buttkick","dips","benchbb"];

@@ -125,7 +125,33 @@ export const X3 = {
     K: [{ a1: 40, f1: 80, a2: 40, f2: 80, t1: 90, s1: 0, t2: 90, s2: 0, ft1: 90, ft2: 90 },
         { a1: 40, f1: 80, a2: 40, f2: 80, t1: 90, s1: 0, t2: 90, s2: 0, ly1: -12, ly2: -12, sb1: -12, sb2: -12, ft1: 90, ft2: 90 }],
     props3: [{ t: "wall", c: [-67, 82, 0], s: [6, 164, 120], axis: "x" }, { t: "band", a: "k1", b: "k2" }] },
+  // ---- Loopband-Übungen (1.7) ----
+  clamshell: { view0: "fdiag",
+    K: [{ roll: -90, t1: 45, s1: -45, t2: 45, s2: -45, ab2: 165, fab2: 165, a1: 90, hy1: 40, f1: 90, fhy1: 70 },
+        { roll: -90, t1: 45, s1: -45, t2: 45, s2: -45, ab2: 165, fab2: 165, a1: 90, hy1: 40, f1: 90, fhy1: 70, lb1: 35, sb1: -35 }],
+    props3: [{ t: "mat", c: [8, 0.8, 8], s: [60, 1.6, 175] }, { t: "band", a: "k1", b: "k2" }] },
+  monsterwalk: { view0: "fdiag",
+    K: [{ sp: 170, t1: 30, s1: -14, t2: 30, s2: -14, lb1: 8, lb2: 8, a1: 40, a2: 40, f1: 80, f2: 80, hy1: 25, hy2: 25, ft1: 90, ft2: 90 },
+        { sp: 170, t1: 48, s1: -8, t2: 22, s2: -16, lb1: 16, lb2: 8, a1: 40, a2: 40, f1: 80, f2: 80, hy1: 25, hy2: 25, ft1: 90, ft2: 90 }],
+    props3: [{ t: "band", a: "an1", b: "an2" }] },
+  bandbridge: { sym: true, hz: 20, B: { nka: -105, ly1: -8, ly2: -8, sy1: 0, sy2: 0 } },
+  bandsquat: { sym: true, hz: 13, ez: 15, B: { ly1: -6, ly2: -6, sy1: 0, sy2: 0 } },
+  firehydrant: { view0: "fdiag",
+    K: [{ sp: 106, t1: 0, s1: -90, t2: 0, s2: -90, ft1: -100, ft2: -100 },
+        { sp: 106, t1: 0, s1: -90, t2: 0, s2: -90, ft1: -100, ft2: -100, lb1: 60 }],
+    props3: [{ t: "mat", c: [10, 0.8, 0], s: [130, 1.6, 54] }, { t: "band", a: "k1", b: "k2" }] },
+  donkeykick: {},
+  kickback: {},
+  pullapart: { view0: "front",
+    K: [{ a1: 90, f1: 90, a2: 90, f2: 90, ft1: 90, ft2: 90 },
+        { a1: 90, hy1: -85, f1: 90, fhy1: -88, a2: 90, hy2: -85, f2: 90, fhy2: -88, ft1: 90, ft2: 90 }],
+    props3: [{ t: "band", a: "h1", b: "h2" }] },
+  bandcurl: { sym: true, hz: 22, ez: 18 },
+  bandtriceps: { hz: 5, ez: 12 },
+  bandpress: { hz: 14, ez: 22 },
+  bandpushup: { sym: true, hz: 22, ez: 26, reach: { pt: "to" }, thumbT: 0 },
 };
+
 
 
 const kneeLine = (sides = [1, 2], txt = "Die Knie zeigen über die Fußspitzen und knicken nicht nach innen.") =>
@@ -433,5 +459,70 @@ export const H3 = {
     kneeLine([1, 2], "Die Knie drücken gegen das Band nach außen und fallen nicht nach innen."),
     mark("Rücken", "side", "Rücken an der Wand.", "sh", "Rücken an der Wand"),
   ],
+  // ---- Loopband-Übungen ----
+  clamshell: [
+    { t: "Öffnung", view: "fdiag", txt: "Das obere Knie nur so weit öffnen, wie das Becken ruhig bleibt.",
+      draw: [{ k: "angle", at: "hip", a: "k1", b: "k2", max: 55, name: "Öffnung" }] },
+    mark("Füße", "fdiag", "Die Füße bleiben zusammen.", "an1", "Füße zusammen"),
+    mark("Becken", "top", "Das Becken bleibt ruhig und rollt nicht nach hinten.", "hip", "Becken ruhig"),
+  ],
+  monsterwalk: [
+    kneeLine([1, 2], "Die Knie zeigen über die Fußspitzen und fallen nicht nach innen."),
+    upright(25, "Leicht in den Knien, Oberkörper nur leicht nach vorn.", "Haltung"),
+    mark("Spannung", "front", "Schräg nach vorn außen schreiten, das Band bleibt immer gespannt.", "an1", "Band gespannt"),
+  ],
+  bandbridge: [
+    bodyLine(160, "Hüfte hochdrücken, bis Schultern, Hüfte und Knie eine Linie bilden. Oben kurz halten.", "k1", "B"),
+    kneeLine([1, 2], "Die Knie drücken leicht gegen das Band nach außen und fallen nicht nach innen."),
+    heels("Füße hüftbreit fest am Boden.", "Füße am Boden", "Füße"),
+  ],
+  bandsquat: [
+    { t: "Rücken", view: "side", txt: "Hüfte nach hinten, Rücken gerade. Der Oberkörper neigt sich höchstens etwa 45° nach vorn.",
+      draw: [{ k: "spine", label: "Rücken gerade" }, { k: "dir", a: "hip", b: "sh", ref: "up", max: 45, name: "Neigung" }] },
+    kneeLine([1, 2], "Die Knie drücken gegen das Band nach außen, über die Fußspitzen."),
+    kneeAngle(90, "Nur so tief, wie es schmerzfrei geht. Grün: Knie nicht enger als 90°."),
+    heels(),
+  ],
+  firehydrant: [
+    { t: "Becken", view: "back", txt: "Das Becken bleibt waagerecht und kippt nicht zur Seite.", draw: [{ k: "level", a: "hp1", b: "hp2", max: 12, name: "Becken" }] },
+    mark("Knie", "back", "Das Knie gebeugt seitlich anheben, etwa bis der Oberschenkel waagerecht ist.", "k1", "Knie seitlich hoch"),
+    { t: "Rücken", view: "side", txt: "Der Rücken bleibt ruhig und gerade.", draw: [{ k: "spine", label: "Rücken gerade" }] },
+  ],
+  donkeykick: [
+    { t: "Rücken", view: "side", txt: "Rücken gerade, kein Hohlkreuz. Nur das Bein bewegt sich.", draw: [{ k: "spine", label: "Rücken gerade" }] },
+    kneeAngle(70, "Das Knie bleibt etwa im rechten Winkel gebeugt."),
+    mark("Fuß", "side", "Die Fußsohle zeigt zur Decke, aus dem Po nach oben drücken.", "an1", "Fußsohle zur Decke"),
+  ],
+  kickback: [
+    upright(15, "Oberkörper ruhig, kein Hohlkreuz. Mit den Händen an der Wand abstützen.", "Haltung"),
+    kneeAngle(160, "Das Bein bleibt gestreckt.", "Bein"),
+    mark("Po", "side", "Die Bewegung kommt aus dem Po, nicht aus dem unteren Rücken.", "an1", "Aus dem Po"),
+  ],
+  pullapart: [
+    { t: "Arme", view: "front", txt: "Die Arme bleiben fast gestreckt auf Schulterhöhe.", draw: [{ k: "angle", at: "el1", a: "sh1", b: "h1", min: 160, name: "Arm" }] },
+    mark("Schulterblätter", "back", "Schulterblätter zusammen, Schultern bleiben unten.", "sh1", "Schulterblätter zusammen"),
+    upright(6, "Aufrecht stehen, nicht ins Hohlkreuz.", "Haltung"),
+  ],
+  bandcurl: [
+    { t: "Ellbogen", view: "side", txt: "Die Ellbogen bleiben am Körper, nur die Unterarme bewegen sich.",
+      draw: [{ k: "dir", a: "sh1", b: "el1", ref: "down", max: 15, name: "Oberarm" }] },
+    upright(8, "Nicht schwingen: Der Oberkörper bleibt ruhig.", "Ruhig"),
+  ],
+  bandtriceps: [
+    { t: "Oberarme", view: "side", txt: "Die Oberarme bleiben nah am Kopf, nur die Unterarme bewegen sich.",
+      draw: [{ k: "dir", a: "sh1", b: "el1", ref: "up", max: 25, name: "Oberarm" }] },
+    upright(8, "Bauch fest, kein Hohlkreuz.", "Rumpf"),
+  ],
+  bandpress: [
+    mark("Ellbogen", "top", "Die Ellbogen etwa 45° vom Körper, nicht ganz zur Seite.", "el1", "Ellbogen 45°"),
+    { t: "Arme", view: "side", txt: "Vorn fast strecken, aber nicht durchdrücken.", draw: [{ k: "angle", at: "el1", a: "sh1", b: "h1", max: 176, name: "Ellbogen", when: "B" }] },
+    upright(8, "Rumpf fest, Schrittstellung gibt Halt.", "Rumpf"),
+  ],
+  bandpushup: [
+    bodyLine(165, "Der Körper bildet eine Linie: Hüfte nicht durchhängen lassen und nicht hochstrecken."),
+    { t: "Hände", view: "side", txt: "Hände etwa unter den Schultern, das Band liegt über dem oberen Rücken.",
+      draw: [{ k: "plumb", p: "h1", ref: "sh1", tol: 14, label: "Unter der Schulter", when: "A" }] },
+  ],
 };
+
 
